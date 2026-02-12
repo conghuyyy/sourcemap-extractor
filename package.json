@@ -1,15 +1,18 @@
 {
-  "name": "pkg-name",
+  "name": "@conghuy/sourcemap-extractor",
   "type": "module",
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Download sourcemaps and extract original source files from JavaScript bundles.",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "description": "",
   "exports": {
-    "types": "./dist/index.d.ts",
-    "import": "./dist/index.js",
-    "require": "./dist/index.cjs"
+    "./cli": {
+      "import": "./dist/cli.js"
+    }
+  },
+  "bin": {
+    "smx": "./dist/cli.js"
   },
   "scripts": {
     "build": "bun run build.ts",
@@ -19,16 +22,29 @@
     "dist"
   ],
   "keywords": [
-    "bun"
+    "sourcemap",
+    "source-map",
+    "extract",
+    "webpack",
+    "cli",
+    "debugging"
   ],
   "license": "MIT",
-  "homepage": "https://github.com/wobsoriano/pkg-name#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/wobsoriano/pkg-name.git"
+    "url": "git+https://github.com/conghuyyy/sourcemap-extractor.git"
   },
-  "bugs": "https://github.com/wobsoriano/pkg-name/issues",
-  "author": "Robert Soriano <sorianorobertc@gmail.com>",
+  "bugs": "https://github.com/conghuyyy/sourcemap-extractor/issues",
+  "homepage": "https://github.com/conghuyyy/sourcemap-extractor#readme",
+  "author": "Cong Huy",
+  "dependencies": {
+    "chalk": "5.6.2",
+    "cli-progress": "3.12.0",
+    "commander": "12.1.0",
+    "log-symbols": "6.0.0",
+    "ora": "8.2.0",
+    "p-limit": "6.2.0"
+  },
   "devDependencies": {
     "@types/bun": "1.1.10",
     "bun-plugin-dts": "0.4.0",
