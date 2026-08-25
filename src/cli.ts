@@ -9,6 +9,8 @@ import logSymbols from 'log-symbols';
 import { fetchSourceMaps } from './core/fetch';
 import { extractSourcesFromMaps } from './core/extract';
 
+const MAX_FAILURES_SHOWN = 10;
+
 const cli = new Command();
 
 cli
@@ -22,6 +24,11 @@ cli
     'Parallel downloads',
     (v) => parseInt(v, 10),
     8,
+  )
+  .option(
+    '-b, --base-url <url>',
+    'Origin to try first when a baked-in sourceMappingURL fails ' +
+      '(other origins seen in the assets are tried after it)',
   )
   .option('--only-fetch', 'Only download maps')
   .option('--only-extract', 'Only extract existing maps')
@@ -63,17 +70,43 @@ async function run() {
       assetsDirectory,
       mapsDirectory,
       concurrency: options.concurrency,
+      fallbackBaseUrl: options.baseUrl,
     });
     spinner.succeed(
       `Downloaded ${fetchResult.mapsDownloaded}, Failed ${fetchResult.mapsFailed}`,
     );
 
-    if (options.verbose && fetchResult.failures.length) {
-      fetchResult.failures.forEach((failure) => {
+    if (fetchResult.mapsRecovered) {
+      console.log(
+        `${logSymbols.info} ${chalk.cyan(
+          `${fetchResult.mapsRecovered} maps recovered by retrying another origin`,
+        )}`,
+      );
+    }
+
+    // Always show why downloads failed. A bare count gives nothing to act on.
+    if (fetchResult.failures.length) {
+      const shown = options.verbose
+        ? fetchResult.failures
+        : fetchResult.failures.slice(0, MAX_FAILURES_SHOWN);
+
+      shown.forEach((failure) => {
         console.log(
-          `${logSymbols.error} ${chalk.red(failure.fileName)} → ${failure.errorMessage}`,
+          `${logSymbols.error} ${chalk.red(failure.fileName)} → ${failure.errorMessage} ${chalk.dim(failure.url)}`,
         );
+        failure.fallbackAttempts.forEach((attempt) => {
+          console.log(
+            `  ${chalk.dim(`retry → ${attempt.errorMessage} ${attempt.url}`)}`,
+          );
+        });
       });
+
+      const hidden = fetchResult.failures.length - shown.length;
+      if (hidden > 0) {
+        console.log(
+          chalk.dim(`  ...and ${hidden} more (run with --verbose to see all)`),
+        );
+      }
     }
   }
 

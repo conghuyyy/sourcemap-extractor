@@ -5,6 +5,11 @@ export type FetchMapsOptions = {
   assetsDirectory: string;
   mapsDirectory: string;
   concurrency?: number;
+  /**
+   * Origin to try first when the URL baked into a JS file fails. Every
+   * other origin seen in the assets is tried after it.
+   */
+  fallbackBaseUrl?: string;
 };
 
 /**
@@ -15,11 +20,16 @@ export type FetchMapsResult = {
   remoteMapsDetected: number;
   mapsDownloaded: number;
   mapsFailed: number;
+  /** Maps that only downloaded after retrying against the fallback origin. */
+  mapsRecovered: number;
   mapsSkipped: number;
+  /** Origins tried when the URL baked into a JS file failed. */
+  fallbackOrigins: string[];
   failures: Array<{
     fileName: string;
     url: string;
     errorMessage: string;
+    fallbackAttempts: Array<{ url: string; errorMessage: string }>;
   }>;
 };
 
